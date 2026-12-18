@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-18T07:25:35.016624+00:00",
+  "generated_utc": "2026-12-18T07:26:06.842888+00:00",
   "total_tasks": 15,
   "total_runs": 30,
   "total_reference_checks": 49,
-  "invariants_passed": 28,
+  "invariants_passed": 30,
   "tasks": [
     {
       "task_id": "sql_01_left_join_filter_trap",
@@ -162,12 +162,10 @@
       "category": "Query Optimization",
       "flawed_defect": "Creates index with reversed column order (created_at, tenant_id), defeating prefix seek",
       "reference": {
-        "passed": false,
-        "passed_checks": 2,
-        "failed_checks": 1,
-        "failed": [
-          "uses_index_search_not_scan"
-        ]
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
       },
       "flawed_subtle": {
         "passed": false,
@@ -177,7 +175,7 @@
           "uses_index_search_not_scan"
         ]
       },
-      "discriminative_valid": false
+      "discriminative_valid": true
     },
     {
       "task_id": "sql_09_active_session_overlap",

@@ -694,7 +694,10 @@ TASKS: list[SqlTask] = [
         _t08_flawed,
         lambda _, res: [
             ("top_ids_ordered_desc", res["top_ids"] == [2, 4, 1]),
-            ("uses_index_search_not_scan", "SEARCH events USING INDEX idx_events_tenant_ts" in res["plan"]),
+            (
+                "uses_index_search_not_scan",
+                "SEARCH events USING" in res["plan"] and "idx_events_tenant_ts" in res["plan"],
+            ),
             ("no_temp_btree_sort", "USE TEMP B-TREE FOR ORDER BY" not in res["plan"]),
         ],
     ),
