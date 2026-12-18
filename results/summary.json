@@ -1,0 +1,338 @@
+{
+  "generated_utc": "2026-12-18T07:25:35.016624+00:00",
+  "total_tasks": 15,
+  "total_runs": 30,
+  "total_reference_checks": 49,
+  "invariants_passed": 28,
+  "tasks": [
+    {
+      "task_id": "sql_01_left_join_filter_trap",
+      "title": "LEFT JOIN Filter Placement (ON vs WHERE)",
+      "category": "Joins & Aggregation",
+      "flawed_defect": "Places right-table predicate in WHERE, silently dropping zero-order customers and inflating COUNT(*)",
+      "reference": {
+        "passed": true,
+        "passed_checks": 4,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 3,
+        "failed": [
+          "all_3_customers_preserved",
+          "bob_old_order_excluded_count_0",
+          "carol_no_orders_count_0"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_02_null_not_in_trap",
+      "title": "Three-Valued NULL Trap in NOT IN Subquery",
+      "category": "NULL Semantics",
+      "flawed_defect": "Uses NOT IN over nullable subquery column, returning empty set whenever any row is NULL",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 2,
+        "failed": [
+          "non_empty_result",
+          "exact_unblocked_users"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_03_double_entry_reconciliation",
+      "title": "Double-Entry Ledger Imbalance & Single-Leg Audit",
+      "category": "Financial Integrity",
+      "flawed_defect": "Checks only net sum != 0, missing invalid single-leg zero-amount entries",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 1,
+        "failed": [
+          "single_leg_j3_flagged"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_04_window_running_balance",
+      "title": "Deterministic Running Balance Window Frame",
+      "category": "Window Functions",
+      "flawed_defect": "Omits tie-breaking key in window ORDER BY, causing default RANGE frame to lump same-timestamp peers",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 1,
+        "failed": [
+          "row1_balance_100"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_05_top_n_per_group_ties",
+      "title": "Top-2 Spenders Per Tenant (Post-Aggregation)",
+      "category": "Window Functions",
+      "flawed_defect": "Applies ROW_NUMBER() to individual charge rows before aggregating total spend per user",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 2,
+        "failed": [
+          "tA_u1_aggregated_800_first",
+          "tA_u2_600_second"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_06_idempotent_upsert_lww",
+      "title": "Conditional LWW UPSERT Preventing Stale Overwrites",
+      "category": "Sync & Concurrency",
+      "flawed_defect": "Uses unconditional INSERT OR REPLACE, letting stale timestamps overwrite newer state",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 1,
+        "failed": [
+          "r1_has_newest_300"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_07_soft_delete_unique_index",
+      "title": "Partial Unique Index for Soft-Deleted Accounts",
+      "category": "Indexing & Schema",
+      "flawed_defect": "Creates full UNIQUE index on email, blocking re-registration after soft delete",
+      "reference": {
+        "passed": true,
+        "passed_checks": 2,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 1,
+        "failed": [
+          "reregister_after_soft_delete_allowed"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_08_composite_index_query_plan",
+      "title": "Composite Index Prefix Ordering Verified via EXPLAIN",
+      "category": "Query Optimization",
+      "flawed_defect": "Creates index with reversed column order (created_at, tenant_id), defeating prefix seek",
+      "reference": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 1,
+        "failed": [
+          "uses_index_search_not_scan"
+        ]
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 1,
+        "failed": [
+          "uses_index_search_not_scan"
+        ]
+      },
+      "discriminative_valid": false
+    },
+    {
+      "task_id": "sql_09_active_session_overlap",
+      "title": "Half-Open Interval Booking Overlap Detection",
+      "category": "Boundary Logic",
+      "flawed_defect": "Uses inclusive <= comparison, falsely flagging contiguous back-to-back bookings as overlapping",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 1,
+        "failed": [
+          "adjacent_bookings_not_conflict"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_10_retention_cohort_zero_div",
+      "title": "Cohort Retention Percentage with Float & Zero-Div Guards",
+      "category": "Numeric Precision",
+      "flawed_defect": "Performs integer division (retained / total = 0) and yields NULL on zero-denominator cohort",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 0,
+        "failed_checks": 3,
+        "failed": [
+          "non_integer_ratio_exact",
+          "three_quarters_exact",
+          "zero_denominator_returns_0"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_11_multitenant_join_leak",
+      "title": "Multi-Tenant Join Isolation (SQL IDOR/BOLA Guard)",
+      "category": "Security & Isolation",
+      "flawed_defect": "Uses OR predicate across join tables, leaking another tenant's invoice row",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 2,
+        "failed": [
+          "cross_tenant_invoice_blocked",
+          "exact_single_row"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_12_atomic_wallet_transfer",
+      "title": "Atomic Wallet Transfer with Missing-Destination Rollback",
+      "category": "Transactions & ACID",
+      "flawed_defect": "Debits source wallet without validating destination rowcount, destroying funds on missing target",
+      "reference": {
+        "passed": true,
+        "passed_checks": 5,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 2,
+        "failed_checks": 3,
+        "failed": [
+          "missing_dst_rolled_back",
+          "conservation_of_money",
+          "exact_balances"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_13_parameterized_search_sqli",
+      "title": "Parameterized LIKE Search with SQLi & Wildcard Escaping",
+      "category": "Security & Isolation",
+      "flawed_defect": "Interpolates search term directly into SQL (vulnerable to OR '1'='1' SQLi and unescaped % wildcards)",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 2,
+        "failed": [
+          "sqli_payload_returns_empty",
+          "literal_percent_does_not_match_1000"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_14_dedup_latest_snapshot",
+      "title": "Latest Audit Status Per Finding via Window Partition",
+      "category": "Deduplication",
+      "flawed_defect": "Aggregates with MIN(checked_at) instead of latest ROW_NUMBER() partition order",
+      "reference": {
+        "passed": true,
+        "passed_checks": 3,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 1,
+        "failed_checks": 2,
+        "failed": [
+          "f1_latest_is_fixed",
+          "f2_latest_is_regressed"
+        ]
+      },
+      "discriminative_valid": true
+    },
+    {
+      "task_id": "sql_15_idempotent_schema_migration",
+      "title": "Checksum-Verified Transactional Schema Migration Runner",
+      "category": "Schema Reliability",
+      "flawed_defect": "Uses executescript() (auto-commit, no rollback on partial failure) and omits checksum drift verification",
+      "reference": {
+        "passed": true,
+        "passed_checks": 5,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "flawed_subtle": {
+        "passed": false,
+        "passed_checks": 3,
+        "failed_checks": 2,
+        "failed": [
+          "checksum_drift_caught",
+          "partial_ddl_rolled_back"
+        ]
+      },
+      "discriminative_valid": true
+    }
+  ]
+}
